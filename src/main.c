@@ -62,7 +62,7 @@ int main() {
 		ssize_t n = read(client_fd, buffer, sizeof(buffer)); // ssize_t n = read(client_fd, buffer, 1024)); 
 		if (n <= 0) break;
 		// TODO
-		printf('Received: %.*s\n', (int)n, buffer);
+		printf("Received: %.*s\n", (int)n, buffer);
 		if (n == 6 && memcmp(buffer, "PING\r\n", 6) == 0) {
 			const char *response = "+PONG\r\n";
 			write(client_fd, response, strlen(response));
