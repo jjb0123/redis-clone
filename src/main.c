@@ -52,8 +52,19 @@ int main() {
 	
 	printf("Waiting for a client to connect...\n");
 	client_addr_len = sizeof(client_addr);
+	int client_fd = accept(server_fd, (struct sockaddr *) &client_addr, &client_addr_len);
 	
-	accept(server_fd, (struct sockaddr *) &client_addr, &client_addr_len);
+	while (1) {
+		char buffer[1024];
+		ssize_t n = read(int client_fd, void buffer, size_t sizeof(buffer)); // ssize_t n = read(client_fd, buffer, 1024)); 
+		if (n <= 0) break;
+		// TODO
+
+	}
+	
+
+
+
 	printf("Client connected\n");
 	
 	close(server_fd);
