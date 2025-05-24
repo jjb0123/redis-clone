@@ -52,20 +52,23 @@ int main() {
 	
 	printf("Waiting for a client to connect...\n");
 	client_addr_len = sizeof(client_addr);
+
 	int client_fd = accept(server_fd, (struct sockaddr *) &client_addr, &client_addr_len);
+	printf("Client connected\n");
+	
 	
 	while (1) {
 		char buffer[1024];
-		ssize_t n = read(int client_fd, void buffer, size_t sizeof(buffer)); // ssize_t n = read(client_fd, buffer, 1024)); 
+		ssize_t n = read(client_fd, buffer, sizeof(buffer)); // ssize_t n = read(client_fd, buffer, 1024)); 
 		if (n <= 0) break;
 		// TODO
-
+		printf('Received: %.*s\n', (int)n, buffer);
+		if (n == 6 && memcmp(buffer, "PING\r\n", 6) == 0) {
+			const char *response = "+PONG\r\n";
+			write(client_fd, response, strlen(response));
+		}
 	}
-	
-
-
-
-	printf("Client connected\n");
+	close(client_fd);
 	
 	close(server_fd);
 
