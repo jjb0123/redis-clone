@@ -69,7 +69,7 @@ int main() {
 			
 		// TODO
 			printf("Received: %.*s\n", (int)total_read, buffer);
-			if (total_read >= 16 && memcmp(buffer, "*1\r\n$4\r\nPING\r\n", 16) == 0) {
+			if (total_read >= 15 && memcmp(buffer, "*1\r\n$4\r\nPING\r\n", 15) == 0) {
 				const char *response = "+PONG\r\n";
 				write(client_fd, response, strlen(response));
 				break;
