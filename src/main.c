@@ -59,14 +59,22 @@ int main() {
 	
 	while (1) {
 		char buffer[1024];
+		size_t total_read = 0;
 		ssize_t n = read(client_fd, buffer, sizeof(buffer)); // ssize_t n = read(client_fd, buffer, 1024)); 
-		if (n <= 0) break;
+
+		while (total_read < sizeof(buffer)) {
+			if (n <= 0) break;
+			total_read += n;
 		// TODO
-		printf("Received: %.*s\n", (int)n, buffer);
-		if (n >= 16 && memcmp(buffer, "*1\r\n$4\r\nPING\r\n", 16) == 0) {
-			const char *response = "+PONG\r\n";
-			write(client_fd, response, strlen(response));
+			printf("Received: %.*s\n", (int)n, buffer);
+			if (n >= 16 && memcmp(buffer, "*1\r\n$4\r\nPING\r\n", 16) == 0) {
+				const char *response = "+PONG\r\n";
+				write(client_fd, response, strlen(response));
+				break;
+			}
 		}
+		
+		break;
 	}
 	close(client_fd);
 	close(server_fd);
