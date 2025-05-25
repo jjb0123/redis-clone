@@ -63,13 +63,12 @@ int main() {
 		if (n <= 0) break;
 		// TODO
 		printf("Received: %.*s\n", (int)n, buffer);
-		if (n == 6 && memcmp(buffer, "PING\r\n", 6) == 0) {
+		if (n >= 16 && memcmp(buffer, "*1\r\n$4\r\nPING\r\n", 16) == 0) {
 			const char *response = "+PONG\r\n";
 			write(client_fd, response, strlen(response));
 		}
 	}
 	close(client_fd);
-	
 	close(server_fd);
 
 	return 0;
