@@ -63,7 +63,7 @@ int main() {
 		
 		while (total_read < sizeof(buffer)) {
 			ssize_t n = read(client_fd, buffer + total_read, sizeof(buffer) - total_read); // ssize_t n = read(client_fd, buffer, 1024)); 
-			if (n <= 0) {break};
+			if (n <= 0) {break;}
 			total_read += n;
 			buffer[total_read] = '\0';
 			
