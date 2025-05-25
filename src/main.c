@@ -61,11 +61,11 @@ int main() {
 		char buffer[1024] = {0};
 		size_t total_read = 0;
 		
-
 		while (total_read < sizeof(buffer)) {
 			ssize_t n = read(client_fd, buffer + total_read, sizeof(buffer) - total_read); // ssize_t n = read(client_fd, buffer, 1024)); 
-			if (n <= 0) break;
+			if (n <= 0) {break};
 			total_read += n;
+			buffer[total_read] = '\0';
 			
 		// TODO
 			printf("Received: %.*s\n", (int)total_read, buffer);
