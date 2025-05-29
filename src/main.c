@@ -57,26 +57,20 @@ int main() {
 	printf("Client connected\n");
 	
 	
-	while (1) {
+		while (1) {
 		char buffer[1024] = {0};
-		ssize_t n = read(client_fd, buffer, sizeof(buffer) - 1); // ssize_t n = read(client_fd, buffer, 1024)); 
+		ssize_t n = read(client_fd, buffer, sizeof(buffer) - 1);  // leave room for null terminator
 		if (n <= 0) break;
 
 		buffer[n] = '\0';
-		printf("Received: %.*s\n", (int)total_read, buffer);
-		const char *expected = "*1\r\n$4\r\nPING\r\n";
-		size_t expected_len = strlen(expected);
-		
+		printf("Received: %.*s\n", (int)n, buffer);
+
+		// Loop to handle multiple PINGs in one buffer
 		char *ptr = buffer;
 		while ((ptr = strstr(ptr, expected)) != NULL) {
-			const char *response = "+PONG\r\n";
 			write(client_fd, response, strlen(response));
 			ptr += expected_len;
-			}
 		}
-		
-		break;
-	}
 	close(client_fd);
 	close(server_fd);
 
