@@ -63,7 +63,7 @@ int main() {
 
 	while (1) {
 		char buffer[1024] = {0};
-		printf(buffer)
+		printf(buffer);
 		ssize_t n = read(client_fd, buffer, sizeof(buffer) - 1);  // leave room for null terminator
 		if (n <= 0) break;
 
