@@ -69,7 +69,7 @@ int main() {
 	
 	}
 	close(server_fd);
-	return 0
+	return 0;
 }
 
 void* handle_function(void* arg) {
