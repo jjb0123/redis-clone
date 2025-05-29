@@ -61,7 +61,7 @@ int main() {
 		}
 		printf("Client connected\n");
 		int *client_fd_ptr = malloc(sizeof(int));
-		*client_fd_ptr = client_fd
+		*client_fd_ptr = client_fd;
 
 		pthread_t thread_id;
 		pthread_create(&thread_id, NULL, handle_function, client_fd_ptr);
