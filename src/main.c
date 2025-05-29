@@ -6,6 +6,7 @@
 #include <string.h>
 #include <errno.h>
 #include <unistd.h>
+#include <pthread.h>
 
 int main() {
 	// Disable output buffering
@@ -51,12 +52,30 @@ int main() {
 	}
 	
 	printf("Waiting for a client to connect...\n");
-	client_addr_len = sizeof(client_addr);
+	while (1) {
+		client_addr_len = sizeof(client_addr);
+		int client_fd = accept(server_fd, (struct sockaddr *) &client_addr, &client_addr_len);
+		if (client_fd == -1) {
+			printf("Accept failed: %s\n", strerror(errno));
+			continue;
+		}
+		printf("Client connected\n");
+		int *client_fd_ptr = malloc(sizeof(int));
+		*client_fd_ptr = client_fd
 
-	int client_fd = accept(server_fd, (struct sockaddr *) &client_addr, &client_addr_len);
-	printf("Client connected\n");
+		pthread_t thread_id;
+		pthread_create(&thread_id, NULL, handle_function, client_pd_ftr);
+		pthread_detach(thread_id);
 	
-	
+	}
+	close(server_fd);
+	return 0
+}
+
+void* handle_function(void* arg) {
+	int client_fd = *(int *)arg;
+	free(arg);
+
 	const char *expected = "*1\r\n$4\r\nPING\r\n";
 	size_t expected_len = strlen(expected);
 	const char *response = "+PONG\r\n";
@@ -64,22 +83,17 @@ int main() {
 	while (1) {
 		char buffer[1024] = {0};
 		printf(buffer);
-		ssize_t n = read(client_fd, buffer, sizeof(buffer) - 1);  // leave room for null terminator
+		ssize_t n = read(client_fd, buffer, sizeof(buffer) - 1);  
 		if (n <= 0) break;
 
 		buffer[n] = '\0';
 		printf("Received: %.*s\n", (int)n, buffer);
-
-		// Loop to handle multiple PINGs in one buffer
 		char *ptr = buffer;
 		while ((ptr = strstr(ptr, expected)) != NULL) {
 			write(client_fd, response, strlen(response));
 			ptr += expected_len;
 		}
 	}
-
 	close(client_fd);
-	close(server_fd);
-
-	return 0;
+	return NULL;
 }
