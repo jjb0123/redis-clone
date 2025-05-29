@@ -8,6 +8,32 @@
 #include <unistd.h>
 #include <pthread.h>
 
+void* handle_function(void* arg) {
+	int client_fd = *(int *)arg;
+	free(arg);
+
+	const char *expected = "*1\r\n$4\r\nPING\r\n";
+	size_t expected_len = strlen(expected);
+	const char *response = "+PONG\r\n";
+
+	while (1) {
+		char buffer[1024] = {0};
+		printf(buffer);
+		ssize_t n = read(client_fd, buffer, sizeof(buffer) - 1);  
+		if (n <= 0) break;
+
+		buffer[n] = '\0';
+		printf("Received: %.*s\n", (int)n, buffer);
+		char *ptr = buffer;
+		while ((ptr = strstr(ptr, expected)) != NULL) {
+			write(client_fd, response, strlen(response));
+			ptr += expected_len;
+		}
+	}
+	close(client_fd);
+	return NULL;
+}
+
 int main() {
 	// Disable output buffering
 	setbuf(stdout, NULL);
@@ -70,30 +96,4 @@ int main() {
 	}
 	close(server_fd);
 	return 0;
-}
-
-void* handle_function(void* arg) {
-	int client_fd = *(int *)arg;
-	free(arg);
-
-	const char *expected = "*1\r\n$4\r\nPING\r\n";
-	size_t expected_len = strlen(expected);
-	const char *response = "+PONG\r\n";
-
-	while (1) {
-		char buffer[1024] = {0};
-		printf(buffer);
-		ssize_t n = read(client_fd, buffer, sizeof(buffer) - 1);  
-		if (n <= 0) break;
-
-		buffer[n] = '\0';
-		printf("Received: %.*s\n", (int)n, buffer);
-		char *ptr = buffer;
-		while ((ptr = strstr(ptr, expected)) != NULL) {
-			write(client_fd, response, strlen(response));
-			ptr += expected_len;
-		}
-	}
-	close(client_fd);
-	return NULL;
 }
