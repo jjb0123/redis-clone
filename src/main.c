@@ -64,7 +64,7 @@ int main() {
 		*client_fd_ptr = client_fd
 
 		pthread_t thread_id;
-		pthread_create(&thread_id, NULL, handle_function, client_pd_ftr);
+		pthread_create(&thread_id, NULL, handle_function, client_fd_ptr);
 		pthread_detach(thread_id);
 	
 	}
