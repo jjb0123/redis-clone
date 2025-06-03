@@ -7,6 +7,7 @@
 #include <errno.h>
 #include <unistd.h>
 #include <pthread.h>
+#include <ctype.h>
 
 void* handle_function(void* arg) {
 	int client_fd = *(int *)arg;
