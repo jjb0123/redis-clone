@@ -26,7 +26,7 @@ void* handle_function(void* arg) {
 		printf("Received: %.*s\n", (int)n, buffer);
 		char command[16] = {0};
 		if (sscanf(buffer, "*1\r\n$%*d\r\n%15s\r\n", command) == 1) {
-			for (int i = 0; command[i]; i++) comamnd[i] = toupper(command[i]);
+			for (int i = 0; command[i]; i++) command[i] = toupper(command[i]);
 			if (strcmp(command, "PING") == 0) {
 				const char *resp = "+PONG\r\n";
 				write(client_fd, resp, strlen(resp));
