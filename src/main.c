@@ -43,7 +43,6 @@ void* handle_function(void* arg) {
 			const char *invalid = "-ERR invalid request\r\n";
 			write(client_fd, invalid, strlen(invalid));
 			}
-		}
 	}
 	close(client_fd);
 	return NULL;
