@@ -18,16 +18,31 @@ void* handle_function(void* arg) {
 
 	while (1) {
 		char buffer[1024] = {0};
-		printf(buffer);
 		ssize_t n = read(client_fd, buffer, sizeof(buffer) - 1);  
 		if (n <= 0) break;
 
 		buffer[n] = '\0';
 		printf("Received: %.*s\n", (int)n, buffer);
-		char *ptr = buffer;
-		while ((ptr = strstr(ptr, expected)) != NULL) {
-			write(client_fd, response, strlen(response));
-			ptr += expected_len;
+		char command[16] = {0};
+		if (sscanf(buffer, "*1\r\n$%*d\r\n%15s\r\n", command) == 1) {
+			for (int i = 0; command[i]; i++) comamnd[i] = toupper(command[i]);
+			if (strcmp(command, "PING") == 0) {
+				const char *resp = "+PONG\r\n";
+				write(client_fd, resp, strlen(resp));
+			} else if (strcmp(command, "ECHO") == 0) {
+				char payload[512] = {0};
+				sscanf(buffer, "*2\r\n$4\r\nECHO\r\n$%*d\r\n%511[^\r]", payload);
+				char reply[600];
+				snprintf(reply, sizeof(reply), "$%lu\r\n%s\r\n", strlen(payload), payload);
+				write(client_fd, reply, strlen(reply));
+			} else {
+				const char *unknown = "-ERR unknown command\r\n";
+				write(client, unknown, strlen(unknown));
+			}
+		} else 	{
+			const char *invalid = "-ERR invalid request\r\n";
+			write(client_fd, invalid, strlen(invalid));
+			}
 		}
 	}
 	close(client_fd);
