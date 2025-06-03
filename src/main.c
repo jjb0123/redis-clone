@@ -37,7 +37,7 @@ void* handle_function(void* arg) {
 				write(client_fd, reply, strlen(reply));
 			} else {
 				const char *unknown = "-ERR unknown command\r\n";
-				write(client, unknown, strlen(unknown));
+				write(client_fd, unknown, strlen(unknown));
 			}
 		} else 	{
 			const char *invalid = "-ERR invalid request\r\n";
