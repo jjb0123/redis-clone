@@ -8,7 +8,7 @@
 #include <unistd.h>
 #include <pthread.h>
 #include <ctype.h>
-#include <kv_store.h>
+#include "kv_store.h"
 
 void* handle_function(void* arg) {
 	int client_fd = *(int *)arg;
