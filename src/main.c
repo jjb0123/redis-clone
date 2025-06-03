@@ -8,6 +8,7 @@
 #include <unistd.h>
 #include <pthread.h>
 #include <ctype.h>
+#include <kv_store.h>
 
 void* handle_function(void* arg) {
 	int client_fd = *(int *)arg;
@@ -27,6 +28,7 @@ void* handle_function(void* arg) {
 		char command[16] = {0};
 		char payload[512] = {0};
 
+		//  PING COMMAND
 		if (sscanf(buffer, "*1\r\n$%*d\r\n%15s\r\n", command) == 1) {
 			for (int i = 0; command[i]; i++) command[i] = toupper(command[i]);
 			if (strcmp(command, "PING") == 0) {
@@ -37,12 +39,43 @@ void* handle_function(void* arg) {
 				write(client_fd, unknown, strlen(unknown));
     		} 
 		}
+		// ECHO COMMAND
 		else if (sscanf(buffer, "*2\r\n$4\r\n%15s\r\n$%*d\r\n%511[^\r]", command, payload) == 2) {
 			for (int i = 0; command[i]; i++) command[i] = toupper(command[i]);
 			if (strcmp(command, "ECHO") == 0) {
 				char reply[600];
 				snprintf(reply, sizeof(reply), "$%lu\r\n%s\r\n", strlen(payload), payload);
 				write(client_fd, reply, strlen(reply));
+			} else {
+				const char *unknown = "-ERR unknown command\r\n";
+				write(client_fd, unknown, strlen(unknown));
+			}
+
+		// GET COMMAND
+		else if (sscanf(buffer, "*2\r\n$3\r\n%15s\r\n$%*d\r\n%511[^\r]", command, key) == 2) {
+			for (int i = 0; command[i]; i++) command[i] = toupper(command[i]);
+			if (strcmp(command, "GET") == 0) {
+				const char* result = get_value(key);
+				if (result != NULL) {]
+					char reply[600];
+					snprintf(reply, sizeof(reply), "$%lu\r\n%s\r\n", strlen(result), result);
+					write(client_fd, reply, strlen(reply));
+				} else {
+					const char* nil_reply = "$-1\r\n";
+					write(client_fd, nil_reply, strlen(nil_reply));
+				}
+			} else {
+				const char *unknown = "-ERR unknown command\r\n";
+				write(client_fd, unknown, strlen(unknown));
+
+		// SET COMMAND		
+		else if (sscanf(buffer, "*3\r\n$3\r\n%15s\r\n$%*d\r\n%255[^\r]\r\n$%*d\r\n%255[^\r]", command, key, value) == 3) {
+			for (int i = 0; command[i]; i++) command[i] = toupper(command[i]);
+			if (strcmp(command, "SET") == 0) {
+				set_value(key, value);
+				const char* ok_reply = "+OK\r\n";
+				write(client_fd, ok_reply, strlen(ok_reply));
+
 			} else {
 				const char *unknown = "-ERR unknown command\r\n";
 				write(client_fd, unknown, strlen(unknown));
