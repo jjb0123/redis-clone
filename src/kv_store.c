@@ -8,7 +8,6 @@
 #include <unistd.h>
 #include <pthread.h>
 #include <ctype.h>
-#include <kv_store.h>
 
 #define TABLE_SIZE 1024
 
