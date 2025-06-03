@@ -27,6 +27,8 @@ void* handle_function(void* arg) {
 		printf("Received: %.*s\n", (int)n, buffer);
 		char command[16] = {0};
 		char payload[512] = {0};
+		char key[256] = {0};
+		char value[256] = {0};
 
 		//  PING COMMAND
 		if (sscanf(buffer, "*1\r\n$%*d\r\n%15s\r\n", command) == 1) {
