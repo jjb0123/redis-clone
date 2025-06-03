@@ -92,7 +92,6 @@ int main() {
 		pthread_t thread_id;
 		pthread_create(&thread_id, NULL, handle_function, client_fd_ptr);
 		pthread_detach(thread_id);
-	
 	}
 	close(server_fd);
 	return 0;
